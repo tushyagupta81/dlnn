@@ -53,43 +53,47 @@ class Preptron:
                 break
 
 
-input_table = [
-    [-1, -1],  # both no
-    [-1, 1],  # one no, one yes
-    [1, -1],  # one yes, one no
-    [1, 1],  # bot yes
-]
+def main():
+    input_table = [
+        [-1, -1],  # both no
+        [-1, 1],  # one no, one yes
+        [1, -1],  # one yes, one no
+        [1, 1],  # bot yes
+    ]
 
-and_out = [-1, -1, -1, 1]
+    and_out = [-1, -1, -1, 1]
 
-and_prec = Preptron(
-    [0 for _ in range(2)],
-    0,
-    lr,
-    activation_fn,
-    theta=0,
-)
+    and_prec = Preptron(
+        [0 for _ in range(2)],
+        0,
+        lr,
+        activation_fn,
+        theta=0,
+    )
 
-and_prec.train(input_table, and_out)
+    and_prec.train(input_table, and_out)
 
-print("=== AND ===")
-for i, row in enumerate(input_table):
-    y = and_prec.pred(row)
-    print(f"{str(row):<8} -> {y}")
+    print("=== AND ===")
+    for i, row in enumerate(input_table):
+        y = and_prec.pred(row)
+        print(f"{str(row):<8} -> {y}")
+
+    or_out = [-1, 1, 1, 1]
+    or_prec = Preptron(
+        [0 for _ in range(2)],
+        0,
+        lr,
+        activation_fn,
+        theta=0,
+    )
+
+    or_prec.train(input_table, or_out)
+
+    print("\n=== OR ===")
+    for i, row in enumerate(input_table):
+        y = or_prec.pred(row)
+        print(f"{str(row):<8} -> {y}")
 
 
-or_out = [-1, 1, 1, 1]
-or_prec = Preptron(
-    [0 for _ in range(2)],
-    0,
-    lr,
-    activation_fn,
-    theta=0,
-)
-
-or_prec.train(input_table, or_out)
-
-print("\n=== OR ===")
-for i, row in enumerate(input_table):
-    y = or_prec.pred(row)
-    print(f"{str(row):<8} -> {y}")
+if __name__ == "__main__":
+    main()
