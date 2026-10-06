@@ -61,7 +61,10 @@ class MultiLayer:
 
             for prec_no, output in enumerate(self.prev[layer_no]):
                 if len(error_units) == 0:
-                    units.append(output * (1 - output) * (acctual - output))
+                    if not isinstance(acctual, int) and not isinstance(acctual, float):
+                        units.append(output * (1 - output) * (acctual[prec_no] - output))
+                    else:
+                        units.append(output * (1 - output) * (acctual - output))
                     continue
 
                 next_layer_error = 0
@@ -93,38 +96,40 @@ class MultiLayer:
                 prec.b += lr * delta
 
     def train(self, X, y, l1: float = 0, l2: float = 0, itter=1000):
-        for _ in range(itter):
+        for e in range(itter):
             for i, row in enumerate(X):
-                _ = network.pred(row)
-                network.back(y[i], l1=l1, l2=l2)
+                print(f"Epoch {e} - {i+1}/{len(X)}")
+                _ = self.pred(row)
+                self.back(y[i], l1=l1, l2=l2)
 
 
-input_tble = np.array(
-    [
-        [0, 0],
-        [0, 1],
-        [1, 0],
-        [1, 1],
+if __name__ == "__main__":
+    input_tble = np.array(
+        [
+            [0, 0],
+            [0, 1],
+            [1, 0],
+            [1, 1],
+        ]
+    )
+
+    output = [0, 1, 1, 0]
+
+    shape = [
+        [2, 2],
+        [2, 1],
     ]
-)
 
-output = [0, 1, 1, 0]
+    network = MultiLayer(shape)
 
-shape = [
-    [2, 2],
-    [2, 1],
-]
+    network.train(
+        input_tble,
+        output,
+        l1=1e-5,
+        l2=1e-5,
+        itter=10000,
+    )
 
-network = MultiLayer(shape)
-
-network.train(
-    input_tble,
-    output,
-    l1=1e-5,
-    l2=1e-5,
-    itter=10000,
-)
-
-for i, row in enumerate(input_tble):
-    out = network.pred(row)
-    print(f"{row} -> {out}")
+    for i, row in enumerate(input_tble):
+        out = network.pred(row)
+        print(f"{row} -> {out}")
